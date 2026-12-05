@@ -99,3 +99,4 @@ B265: an unbound tenant now claims this repo too.
 B267: the connection was removed by the operator.
 # live test 2026-12-05
 # commit-status check 2026-12-05
+# settings check after the pull-scope fix, 2026-12-05
