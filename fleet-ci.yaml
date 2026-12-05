@@ -1,6 +1,5 @@
-# Fleet CI live proof (B561 cloud test runner step 3, 2026-12-05): xlarge so no machine of ours fits,
-# and the run goes to Fargate. Passes only if the app imports, the internet is reachable, and Fleet's
-# private network is NOT (the control's private address, on a port its security group admits).
+# Fleet CI live proof (B561 cloud test runner step 3, 2026-12-05): a FAILING test on Fargate.
+# The build must fail with exit 3 and nothing may deploy.
 tests:
-  command: echo "arch $(uname -m)"; python -c "import app" && wget -q -T 8 -O /dev/null https://www.google.com && echo INTERNET_OK && ! nc -z -w 4 172.31.40.164 7201 && echo PRIVATE_BLOCKED
+  command: echo "about to fail"; exit 3
   size: xlarge
