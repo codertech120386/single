@@ -1,8 +1,6 @@
-# Fleet CI: these tests run in each new build before it deploys (see docs-cicd on the Fleet site).
+# Fleet CI live proof (B561 cloud test runner step 3, 2026-12-05): xlarge so no machine of ours fits,
+# and the run goes to Fargate. Passes only if the app imports, the internet is reachable, and Fleet's
+# private network is NOT (the control's private address, on a port its security group admits).
 tests:
-  # Passes only if the env_file and tests.env both reach the run, and tests.env wins on a clash.
-  command: test "$FROM_FILE" = yes && test "$FROM_CI" = yes && test "$OVERRIDDEN" = from-ci && python -c "import app"
-  env:
-    FROM_CI: "yes"
-    OVERRIDDEN: from-ci
-  env_file: .env.test
+  command: echo "arch $(uname -m)"; python -c "import app" && wget -q -T 8 -O /dev/null https://www.google.com && echo INTERNET_OK && ! nc -z -w 4 172.31.40.164 7201 && echo PRIVATE_BLOCKED
+  size: xlarge
