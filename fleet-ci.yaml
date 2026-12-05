@@ -1,8 +1,6 @@
-# Fleet CI: these tests run in each new build before it deploys (see docs-cicd on the Fleet site).
+# Fleet CI live proof (B561, 2026-12-05): after #517 a 45 s timeout must stop the Fargate task about
+# 45 s after it STARTS (before #517 it ran 3 m 16 s). Nothing may deploy.
 tests:
-  # Passes only if the env_file and tests.env both reach the run, and tests.env wins on a clash.
-  command: test "$FROM_FILE" = yes && test "$FROM_CI" = yes && test "$OVERRIDDEN" = from-ci && python -c "import app"
-  env:
-    FROM_CI: "yes"
-    OVERRIDDEN: from-ci
-  env_file: .env.test
+  command: echo "sleeping past the timeout"; sleep 600
+  size: xlarge
+  timeout: 45s
