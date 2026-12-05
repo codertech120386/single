@@ -100,3 +100,4 @@ B267: the connection was removed by the operator.
 # live test 2026-12-05
 # commit-status check 2026-12-05
 # settings check after the pull-scope fix, 2026-12-05
+<!-- cloud proof rerun 2026-12-05T14:05:21Z -->
