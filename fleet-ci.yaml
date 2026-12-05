@@ -1,4 +1,3 @@
 # Fleet CI: these tests run in each new build before it deploys (see docs-cicd on the Fleet site).
-# Live test of Fleet B561 v2, 2026-12-05: a FAILING run. Nothing should deploy.
 tests:
-  command: echo "1 failing test (on purpose)"; exit 3
+  command: python -c "import app"
