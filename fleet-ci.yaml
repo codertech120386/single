@@ -1,5 +1,6 @@
-# Fleet CI live proof (B561 cloud test runner step 3, 2026-12-05): a FAILING test on Fargate.
-# The build must fail with exit 3 and nothing may deploy.
+# Fleet CI live proof (B561 cloud test runner step 3, 2026-12-05): a test that outlives its timeout
+# on Fargate. The build must fail as timed out, the task must be stopped, nothing may deploy.
 tests:
-  command: echo "about to fail"; exit 3
+  command: echo "sleeping past the timeout"; sleep 600
   size: xlarge
+  timeout: 45s
