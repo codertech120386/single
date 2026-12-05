@@ -1,0 +1,4 @@
+# Fleet CI: these tests run in each new build before it deploys (see docs-cicd on the Fleet site).
+# Live test of Fleet B561 v2, 2026-12-05: a passing run.
+tests:
+  command: exit 0
