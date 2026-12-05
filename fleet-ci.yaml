@@ -1,3 +1,8 @@
 # Fleet CI: these tests run in each new build before it deploys (see docs-cicd on the Fleet site).
 tests:
-  command: python -c "import app"
+  # Passes only if the env_file and tests.env both reach the run, and tests.env wins on a clash.
+  command: test "$FROM_FILE" = yes && test "$FROM_CI" = yes && test "$OVERRIDDEN" = from-ci && python -c "import app"
+  env:
+    FROM_CI: "yes"
+    OVERRIDDEN: from-ci
+  env_file: .env.test
