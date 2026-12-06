@@ -102,3 +102,4 @@ B267: the connection was removed by the operator.
 # settings check after the pull-scope fix, 2026-12-05
 <!-- cloud proof rerun 2026-12-05T14:05:21Z -->
 <!-- scan check 2026-12-06T04:49:18Z -->
+<!-- B564 regression check 2026-12-06T15:45:58Z -->
