@@ -2,3 +2,6 @@
 README.md
 __pycache__
 .github
+.coverage
+.pytest_cache
+.ruff_cache

@@ -103,3 +103,25 @@ B267: the connection was removed by the operator.
 <!-- cloud proof rerun 2026-12-05T14:05:21Z -->
 <!-- scan check 2026-12-06T04:49:18Z -->
 <!-- B564 regression check 2026-12-06T15:45:58Z -->
+
+## taskboard (branch `ci-app`): a real test suite for Fleet CI
+
+`taskboard/` is a small task-tracker JSON API (standard library only: `http.server` + SQLite), here to give
+Fleet CI something real to run. Run it with `python -m taskboard` (port `$PORT`, data in `$TASKBOARD_DB`).
+
+| route | |
+|---|---|
+| `GET /healthz` | `{"ok": true, "version": …}` |
+| `GET /tasks?status=&priority=&tag=&overdue=true&limit=&offset=` | most urgent first, then soonest due |
+| `POST /tasks` | `{"title", "notes"?, "priority"?, "tags"?, "due"?}` → 201; every field error at once → 400 |
+| `GET` / `PATCH` / `DELETE /tasks/{id}` | a done task's title, priority and due date are fixed (409) |
+| `POST /tasks/{id}/complete`, `/reopen` | 409 when already done / open |
+| `GET /stats` | open, done, overdue, open by priority, completion rate |
+
+**Tests** (`tests/taskboard`, pytest, 108 cases): `unit/` (validation and business rules, a hand-moved
+clock), `store/` (real SQLite files: round trips, filters, order, pages), `http/` (a real server on a free
+port: routes, JSON, status codes, 20 requests in parallel). **Pipeline** (`fleet-ci.yaml`): lint, format and
+unit; then store, api and single's own tests; then coverage (at least 90%).
+
+Locally: `pip install -r requirements-dev.txt`, then `ruff check taskboard tests/taskboard`,
+`python -m pytest -v`, `coverage run -m pytest -q && coverage report`.

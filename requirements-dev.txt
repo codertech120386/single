@@ -1,0 +1,4 @@
+# What Fleet CI runs the taskboard checks with (fleet-ci.yaml). Not needed to run the app.
+pytest>=8.3
+ruff>=0.8
+coverage>=7.6

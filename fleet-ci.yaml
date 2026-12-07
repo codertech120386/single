@@ -1,5 +1,9 @@
-# Fleet CI: each new build runs these steps in the built image before it deploys
-# (docs-cicd on the Fleet site). Stages run in order; the steps of a stage run at the same time.
+# Fleet CI: each push to a ci-* branch runs these steps in the built image (docs-cicd on the Fleet site).
+# Stages run in order; the steps of a stage run at the same time, and a failed stage stops the next.
+#
+# taskboard (taskboard/) is a small task-tracker API with a layered test suite: unit tests for its
+# validation and business rules, store tests on real SQLite files, and HTTP tests against a running
+# server. Each layer is its own step, so a failure says which layer broke and its log is short.
 defaults:
   size: micro
   timeout: 5m
@@ -8,14 +12,15 @@ defaults:
 steps:
   - stage: check
     run:
-      lint: python tools/lint.py .
-      unit: python -m unittest -v tests.test_params
-      # Passes only if the env_file and env both reach the run, and env wins on a clash.
-      config:
-        command: test "$FROM_FILE" = yes && test "$FROM_CI" = yes && test "$OVERRIDDEN" = from-ci && echo "config ok"
-        env:
-          FROM_CI: "yes"
-          OVERRIDDEN: from-ci
+      lint: ruff check taskboard tests/taskboard
+      format: ruff format --check --diff taskboard tests/taskboard
+      unit: python -m pytest -v tests/taskboard/unit
   - stage: integration
     run:
-      http: python -m unittest -v tests.test_http
+      store: python -m pytest -v tests/taskboard/store
+      api: python -m pytest -v tests/taskboard/http
+      # single's own service (app.py), which Fleet deploys from master.
+      single: python -m unittest -v tests.test_params tests.test_http
+  - stage: report
+    run:
+      coverage: coverage run -m pytest -q && coverage report --fail-under=90

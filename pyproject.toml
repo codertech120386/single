@@ -1,0 +1,20 @@
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests/taskboard"]
+addopts = "--import-mode=importlib -ra"
+
+[tool.ruff]
+line-length = 140
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+
+[tool.coverage.run]
+source = ["taskboard"]
+branch = true
+omit = ["taskboard/__main__.py"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false

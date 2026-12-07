@@ -3,7 +3,11 @@
 FROM python:3.12-alpine
 
 WORKDIR /app
-# The app, its tests and the lint tool: Fleet CI runs the steps in this image (fleet-ci.yaml).
+# taskboard's checks (pytest, ruff, coverage): Fleet CI runs its steps in THIS image (fleet-ci.yaml),
+# so the tools must be in it. The app itself is standard library only.
+COPY requirements-dev.txt .
+RUN pip install --no-cache-dir -r requirements-dev.txt
+# The app, its tests and the lint tool.
 COPY . .
 
 # Fleet reads PORT from the container env to find the app (see containerAddr in cmd/fleetd).
