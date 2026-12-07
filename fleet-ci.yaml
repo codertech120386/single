@@ -16,6 +16,8 @@ steps:
         env:
           FROM_CI: "yes"
           OVERRIDDEN: from-ci
+      # B572 live proof: a step long enough to cancel.
+      slow: sleep 240
   - stage: integration
     run:
       http: python -m unittest -v tests.test_http
