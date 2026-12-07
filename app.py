@@ -32,6 +32,8 @@ import socket
 import threading
 import time
 
+from params import clamp_int, clamp_seconds, parse_query
+
 PORT = int(os.environ.get("PORT", "8080"))
 NAME = os.environ.get("SERVICE_NAME", "single")
 
@@ -86,7 +88,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             _requests += 1
 
         path, _, query = self.path.partition("?")
-        args = dict(p.split("=", 1) for p in query.split("&") if "=" in p)
+        args = parse_query(query)
 
         # Liveness. Fleet's drift-home REFUSES to migrate an app with no health check, because
         # without a probe there is no signal that a specific replica actually serves requests —
@@ -103,7 +105,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         # Fail health checks for N ms, then recover on their own. Self-limiting for the same reason
         # /cpu is: a test that dies mid-run must not leave a replica sick forever.
         if path == "/sick":
-            ms = max(0, min(int(args.get("ms", "60000")), 300000))
+            ms = clamp_int(args, "ms", 60000, 0, 300000)
             _sick_until = time.time() + ms / 1000.0
             return self._send(200, {"sick_for_ms": ms, **_identity()})
 
@@ -112,7 +114,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
         # Hold N MB until released. This is what makes the autoscaler act.
         if path == "/mem":
-            mb = max(0, min(int(args.get("mb", "64")), 4096))
+            mb = clamp_int(args, "mb", 64, 0, 4096)
             block = bytearray(mb * 1024 * 1024)
             for i in range(0, len(block), 4096):  # touch every page so it is resident, not virtual
                 block[i] = 1
@@ -135,15 +137,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
         # Self-limiting on purpose: every worker carries its own deadline, so a burn always ends even
         # if the test dies mid-run. There is no /cpu/release to forget, unlike /mem.
         if path == "/cpu":
-            ms = max(0, min(int(args.get("ms", "30000")), 300000))
-            cores = max(1, min(int(args.get("cores", "1")), 8))
+            ms = clamp_int(args, "ms", 30000, 0, 300000)
+            cores = clamp_int(args, "cores", 1, 1, 8)
             for _ in range(cores):
                 multiprocessing.Process(target=_burn, args=(ms / 1000.0,), daemon=True).start()
             return self._send(200, {"burning_ms": ms, "cores": cores, **_identity()})
 
         # Hold the connection open — useful for building queue depth without burning CPU.
         if path == "/slow":
-            time.sleep(min(float(args.get("ms", "1000")) / 1000.0, 30.0))
+            time.sleep(clamp_seconds(args, "ms", 1000, 30.0))
             return self._send(200, _identity())
 
         # Exit hard. Proves Fleet restarts the container, and that traffic recovers.
