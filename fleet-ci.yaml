@@ -16,8 +16,14 @@ steps:
         env:
           FROM_CI: "yes"
           OVERRIDDEN: from-ci
-      # B572 live proof: a step long enough to cancel.
-      slow: sleep 240
+      # B572 live proof: fails until 1796653020 (epoch), so the first run fails and a later rerun passes.
+      flaky: test "$(date +%s)" -ge 1796653020 && echo "late enough"
   - stage: integration
     run:
       http: python -m unittest -v tests.test_http
+      # B572 live proof: a step with a service; its log should not start with Docker's pull.
+      cache:
+        command: python -c "import socket; s=socket.create_connection(('localhost',6379)); s.sendall(b'PING\r\n'); r=s.recv(16); print(r); assert r.startswith(b'+PONG')"
+        services:
+          redis:
+            image: redis:7
