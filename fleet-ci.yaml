@@ -2,7 +2,7 @@
 # B577 live proof: on: on the default branch decides what the ci test environment tests.
 on:
   push:
-    branches: [master, "ci-*", "b579-*"]
+    branches: [master, "ci-*"]
   pull_request: true
 tests:
   # Passes only if the env_file and tests.env both reach the run, and tests.env wins on a clash.
