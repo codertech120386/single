@@ -37,6 +37,7 @@ from params import clamp_int, clamp_seconds, parse_query
 PORT = int(os.environ.get("PORT", "8080"))
 NAME = os.environ.get("SERVICE_NAME", "single")
 
+# creating a test commit for CI Manual Trigger
 _started = time.time()
 _ballast: list[bytearray] = []  # holds allocated memory so the RSS actually rises
 _ballast_lock = threading.Lock()
