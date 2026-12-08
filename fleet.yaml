@@ -7,4 +7,4 @@ environments:
     port: 8080
     size: small
     replicas: {min: 1, max: 1}
-    env: {DEMO_MSG: hello-from-fleet-yaml}
+    env: {SERVICE_NAME: set-by-fleet-yaml}
