@@ -44,7 +44,7 @@ _requests = 0
 _sick_until = 0.0  # epoch seconds until which /healthz deliberately fails
 _requests_lock = threading.Lock()
 
-
+# trying manual deploy on ci-b572 branch
 def _ballast_mb() -> int:
     with _ballast_lock:
         return sum(len(b) for b in _ballast) // (1024 * 1024)
