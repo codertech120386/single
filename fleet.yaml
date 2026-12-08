@@ -1,0 +1,38 @@
+# fleet.yaml: the environments of single, as Fleet has them now.
+# Commit it at the repository root on the default branch. Committed unchanged it changes nothing; from
+# then on each key below is set here, and the dashboard shows it read-only. Secret values stay there.
+# ci: is the repository's fleet-ci.yaml, moved here: delete fleet-ci.yaml in the same commit
+# (tests in both files is an error).
+ci:
+  # Fleet CI: these tests run in each new build before it deploys (see docs-cicd on the Fleet site).
+  # B577 live proof: on: on the default branch decides what the ci test environment tests.
+  on:
+    push:
+      branches: [master, "ci-*"]
+    pull_request: true
+  tests:
+    # Passes only if the env_file and tests.env both reach the run, and tests.env wins on a clash.
+    command: test "$FROM_FILE" = yes && test "$FROM_CI" = yes && test "$OVERRIDDEN" = from-ci && python -c "import app"
+    env:
+      FROM_CI: "yes"
+      OVERRIDDEN: from-ci
+    env_file: .env.test
+environments:
+  single-master:
+    branch: master
+    manual: true
+    domain: single-main.testingfleetasdhaval.com
+    port: 8080
+    size: small
+    replicas: {min: 1, max: 1}
+  yaml-demo:
+    branch: master
+    manual: true
+    domain: yaml-demo.testingfleetasdhaval.com
+    port: 8080
+    size: small
+    replicas: {min: 1, max: 1}
+    env:
+      SERVICE_NAME: b579-one-push
+# Testers' QA copies are made from the QA template in the dashboard, one per tester, and are not
+# set here: qa-kiddo-dhaval.
