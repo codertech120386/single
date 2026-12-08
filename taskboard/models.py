@@ -36,7 +36,7 @@ class Task:
     completed_at: dt.datetime | None = None
 
     def is_overdue(self, today: dt.date) -> bool:
-        return self.status == "open" and self.due is not None and self.due <= today
+        return self.status == "open" and self.due is not None and self.due < today
 
     def to_dict(self, today: dt.date | None = None) -> dict:
         d = {
