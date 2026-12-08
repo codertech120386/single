@@ -3,7 +3,8 @@
 FROM python:3.12-alpine
 
 WORKDIR /app
-COPY app.py .
+# The app, its tests and the lint tool: Fleet CI runs the steps in this image (fleet-ci.yaml).
+COPY . .
 
 # Fleet reads PORT from the container env to find the app (see containerAddr in cmd/fleetd).
 ENV PORT=8080 \
