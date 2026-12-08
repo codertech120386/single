@@ -1,0 +1,10 @@
+# fleet.yaml: environments in source control (Fleet B578).
+# Tests stay in fleet-ci.yaml; only one of the two files may hold them.
+environments:
+  yaml-demo:
+    branch: master
+    domain: yaml-demo.testingfleetasdhaval.com
+    port: 8080
+    size: small
+    replicas: {min: 1, max: 1}
+    env: {SERVICE_NAME: b579-one-push}
