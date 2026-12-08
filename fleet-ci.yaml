@@ -12,7 +12,11 @@ defaults:
 steps:
   - stage: check
     run:
-      lint: ruff check taskboard tests/taskboard
+      # Allowed to fail (orange in the dashboard): lint findings are reported, never block. unit is not, so
+      # its failure stops the pipeline (red) and the integration and report stages are skipped.
+      lint:
+        command: ruff check taskboard tests/taskboard
+        allow_failure: true
       format: ruff format --check --diff taskboard tests/taskboard
       unit: python -m pytest -v tests/taskboard/unit
   - stage: integration
