@@ -1,0 +1,9 @@
+# Fleet plan-comment test: opened to see the plan comment, closed without merging.
+environments:
+  plan-test:
+    branch: master
+    manual: true
+    domain: plan-test.testingfleetasdhaval.com
+    port: 8080
+    size: small
+    replicas: {min: 1, max: 1}
