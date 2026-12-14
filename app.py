@@ -166,4 +166,4 @@ class ThreadingServer(http.server.ThreadingHTTPServer):
 
 if __name__ == "__main__":
     print(f"{NAME} listening on :{PORT}", flush=True)
-    ThreadingServer(("0.0.0.0", 9999), Handler).serve_forever()  # B598 live: deliberately wrong port, never healthy
+    ThreadingServer(("0.0.0.0", PORT), Handler).serve_forever()
