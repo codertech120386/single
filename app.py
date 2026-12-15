@@ -24,6 +24,7 @@ Standard library only: no pip install, so the image builds fast and offline, and
 never be mistaken for a slow placement.
 """
 
+import hashlib
 import http.server
 import json
 import multiprocessing
@@ -109,6 +110,17 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
         if path in ("/", "/info"):
             return self._send(200, _identity())
+
+        # What the PROCESS sees of named variables, for proving Fleet's variables and secrets reach the
+        # container (Fleet B612). Only names starting ZZ_ (test variables), and never a value: whether it
+        # is set, its length and its sha256, which a test compares with the value it set.
+        if path == "/env":
+            out = {}
+            for n in [x for x in args.get("names", "").split(",") if x.startswith("ZZ_")][:20]:
+                v = os.environ.get(n)
+                out[n] = {"set": v is not None} if v is None else {
+                    "set": True, "len": len(v), "sha256": hashlib.sha256(v.encode()).hexdigest()}
+            return self._send(200, {"env": out, **_identity()})
 
         # Hold N MB until released. This is what makes the autoscaler act.
         if path == "/mem":
