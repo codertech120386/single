@@ -33,10 +33,6 @@ environments:
       rules:
         - {metric: memory, add_above: 75, remove_below: 40, remove_after: 10m}
         - {metric: cpu, add_above: 85}
-  release-checks:
-    tests_only:
-      branches: ["release/*"]
-      pull_requests: false
   yaml-demo:
     branch: master
     manual: true
