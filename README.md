@@ -105,3 +105,4 @@ B267: the connection was removed by the operator.
 <!-- B564 regression check 2026-12-06T15:45:58Z -->
 
 QA demo: a harmless README line for testing Deploy a PR (2026-12-30).
+QA demo: a second line, pushed after the verdicts (new commits since the verdict).
