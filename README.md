@@ -107,3 +107,4 @@ B267: the connection was removed by the operator.
 QA demo: a harmless README line for testing Deploy a PR (2026-12-30).
 QA demo: a second line, pushed after the verdicts (new commits since the verdict).
 QA demo: a third line, pushed while the PR is under test (the lock).
+QA demo: a fourth line, pushed to see a tested pull request come back (2027-01-01).
